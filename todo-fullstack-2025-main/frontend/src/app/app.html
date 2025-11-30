@@ -1,0 +1,208 @@
+<div class="container">
+  <!-- Header -->
+  <header>
+    <h1>Mes Tâches</h1>
+    <button mat-icon-button (click)="toggleTheme()">
+      <mat-icon>{{ isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    </button>
+  </header>
+
+  <!-- Ajout -->
+  <section class="add-todo">
+    <input #input type="text" placeholder="Nouvelle tâche..." 
+           (keyup.enter)="addTodoWithCategory(input.value, categorySelect.value); input.value=''">
+    
+    <select #categorySelect class="category-select" required>
+      <option value="travail">Travail</option>
+      <option value="étude">Étude</option>
+      <option value="maison">Maison</option>
+      <option value="divers">Divers</option>
+    </select>
+
+    <button mat-mini-fab color="primary"
+        (click)="addTodoWithCategory(input.value, categorySelect.value); input.value=''">
+        <mat-icon>add</mat-icon>
+    </button>
+  </section>
+
+  <!-- Chargement -->
+  @if (isLoading()) {
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+  }
+
+  <!-- Liste groupée par catégories -->
+  @else {
+    <div class="categories-container">
+      
+      <!-- Section Travail -->
+      @if (travailTodos().length > 0) {
+        <section class="category-section category-travail">
+          <h2 class="category-title">
+            <div class="category-icon-wrapper">
+              <i class="bi bi-briefcase-fill"></i>
+            </div>
+            Travail
+            <span class="task-count">{{ travailTodos().length }}</span>
+          </h2>
+          
+          <div class="todos" 
+               cdkDropList
+               [cdkDropListData]="travailTodos()"
+               (cdkDropListDropped)="onDropTravail($event)">
+               
+            @for (todo of travailTodos(); track todo.id) {
+              <article class="todo-item" cdkDrag>
+                <div class="drag-handle" cdkDragHandle>
+                  <mat-icon>drag_handle</mat-icon>
+                </div>
+                
+                <label class="checkbox">
+                  <input type="checkbox" [checked]="todo.completed" (change)="toggle(todo)">
+                  <span class="checkmark"></span>
+                </label>
+                
+                <span [class.completed]="todo.completed" class="todo-title">
+                  {{ todo.title }}
+                </span>
+
+                <button mat-icon-button color="warn" (click)="delete(todo.id)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </article>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Section Étude -->
+      @if (etudeTodos().length > 0) {
+        <section class="category-section category-étude">
+          <h2 class="category-title">
+            <div class="category-icon-wrapper">
+              <i class="bi bi-book-fill"></i>
+            </div>
+            Étude
+            <span class="task-count">{{ etudeTodos().length }}</span>
+          </h2>
+          
+          <div class="todos" 
+               cdkDropList
+               [cdkDropListData]="etudeTodos()"
+               (cdkDropListDropped)="onDropEtude($event)">
+               
+            @for (todo of etudeTodos(); track todo.id) {
+              <article class="todo-item" cdkDrag>
+                <div class="drag-handle" cdkDragHandle>
+                  <mat-icon>drag_handle</mat-icon>
+                </div>
+                
+                <label class="checkbox">
+                  <input type="checkbox" [checked]="todo.completed" (change)="toggle(todo)">
+                  <span class="checkmark"></span>
+                </label>
+                
+                <span [class.completed]="todo.completed" class="todo-title">
+                  {{ todo.title }}
+                </span>
+
+                <button mat-icon-button color="warn" (click)="delete(todo.id)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </article>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Section Maison -->
+      @if (maisonTodos().length > 0) {
+        <section class="category-section category-maison">
+          <h2 class="category-title">
+            <div class="category-icon-wrapper">
+              <i class="bi bi-house-fill"></i>
+            </div>
+            Maison
+            <span class="task-count">{{ maisonTodos().length }}</span>
+          </h2>
+          
+          <div class="todos" 
+               cdkDropList
+               [cdkDropListData]="maisonTodos()"
+               (cdkDropListDropped)="onDropMaison($event)">
+               
+            @for (todo of maisonTodos(); track todo.id) {
+              <article class="todo-item" cdkDrag>
+                <div class="drag-handle" cdkDragHandle>
+                  <mat-icon>drag_handle</mat-icon>
+                </div>
+                
+                <label class="checkbox">
+                  <input type="checkbox" [checked]="todo.completed" (change)="toggle(todo)">
+                  <span class="checkmark"></span>
+                </label>
+                
+                <span [class.completed]="todo.completed" class="todo-title">
+                  {{ todo.title }}
+                </span>
+
+                <button mat-icon-button color="warn" (click)="delete(todo.id)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </article>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Section Divers -->
+      @if (diversTodos().length > 0) {
+        <section class="category-section category-divers">
+          <h2 class="category-title">
+            <div class="category-icon-wrapper">
+              <i class="bi bi-grid-3x3-gap-fill"></i>
+            </div>
+            Divers
+            <span class="task-count">{{ diversTodos().length }}</span>
+          </h2>
+          
+          <div class="todos" 
+               cdkDropList
+               [cdkDropListData]="diversTodos()"
+               (cdkDropListDropped)="onDropDivers($event)">
+               
+            @for (todo of diversTodos(); track todo.id) {
+              <article class="todo-item" cdkDrag>
+                <div class="drag-handle" cdkDragHandle>
+                  <mat-icon>drag_handle</mat-icon>
+                </div>
+                
+                <label class="checkbox">
+                  <input type="checkbox" [checked]="todo.completed" (change)="toggle(todo)">
+                  <span class="checkmark"></span>
+                </label>
+                
+                <span [class.completed]="todo.completed" class="todo-title">
+                  {{ todo.title }}
+                </span>
+
+                <button mat-icon-button color="warn" (click)="delete(todo.id)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </article>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Message si aucune tâche -->
+      @if (todos().length === 0) {
+        <div class="empty">
+          <mat-icon>check_circle</mat-icon>
+          <p>Aucune tâche ! Profite</p>
+        </div>
+      }
+    </div>
+  }
+</div>
